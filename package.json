@@ -6,6 +6,7 @@
   "dependencies": {
     "@types/express": "^5.0.4",
     "axios": "^1.12.2",
+    "dotenv": "^17.2.3",
     "express": "^5.1.0"
   },
   "devDependencies": {
