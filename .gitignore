@@ -6,11 +6,12 @@ out
 dist
 *.tgz
 
+.env
+
 # code coverage
 coverage
 *.lcov
 
-debug.log
 # logs
 logs
 _.log

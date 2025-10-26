@@ -1,0 +1,5 @@
+{
+  "files.exclude": {
+    "**/packages/**/node_modules": true
+  }
+}

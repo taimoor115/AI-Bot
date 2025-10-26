@@ -1,0 +1,7 @@
+[install]
+# Hoist all dependencies to root node_modules
+hoisting = true
+
+[install.scopes]
+# All packages use root node_modules
+"@*" = { hoisting = true }
