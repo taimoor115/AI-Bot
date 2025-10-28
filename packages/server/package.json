@@ -8,6 +8,7 @@
     "dev": "bun --watch run index.ts"
   },
   "dependencies": {
-    "express": "^5.1.0"
+    "express": "^5.1.0",
+    "openai": "^6.7.0"
   }
 }
