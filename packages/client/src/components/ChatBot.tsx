@@ -3,7 +3,7 @@ import { FaArrowUp } from 'react-icons/fa';
 import { Button } from './ui/button';
 import ReactMarkdown from 'react-markdown';
 import axios from 'axios';
-import { useRef, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 
 type FormData = {
   prompt: string;
@@ -20,6 +20,7 @@ type Message = {
 };
 const ChatBot = () => {
   const conversationId = useRef(crypto.randomUUID());
+  const formRef = useRef<HTMLFormElement>(null);
   const [loading, setLoading] = useState(true);
   const [messages, setMessages] = useState<Message[]>([]);
   const { register, formState, handleSubmit, reset } = useForm<FormData>({
@@ -28,6 +29,9 @@ const ChatBot = () => {
     },
   });
 
+  useEffect(() => {
+    formRef.current?.scrollIntoView({ behavior: 'smooth' });
+  }, [messages]);
   const onSubmit = async ({ prompt }: FormData) => {
     reset();
     setLoading(false);
@@ -61,6 +65,12 @@ const ChatBot = () => {
       <div className="flex flex-col gap-3">
         {messages.map((msg, index) => (
           <p
+            onCopy={(e) => {
+              e.stopPropagation();
+              e.stopPropagation();
+              e.clipboardData.setData('text/plain', msg.content.trim());
+              e.preventDefault();
+            }}
             key={index}
             className={`px-3 py-1 my-1 rounded-xl ${msg.type === 'user' ? 'bg-blue-100 self-end' : 'bg-gray-200 self-start'}`}
           >
@@ -76,6 +86,7 @@ const ChatBot = () => {
         </div>
       )}
       <form
+        ref={formRef}
         onSubmit={handleSubmit(onSubmit)}
         onKeyDown={onKeyDown}
         className="flex items-end my-3 flex-col gap-2 border-2 rounded-xl p-4 "
