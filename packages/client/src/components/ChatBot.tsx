@@ -1,4 +1,4 @@
-import { useForm } from 'react-hook-form';
+import { set, useForm } from 'react-hook-form';
 import { FaArrowUp } from 'react-icons/fa';
 import { Button } from './ui/button';
 import ReactMarkdown from 'react-markdown';
@@ -20,6 +20,7 @@ type Message = {
 };
 const ChatBot = () => {
   const conversationId = useRef(crypto.randomUUID());
+  const [loading, setLoading] = useState(true);
   const [messages, setMessages] = useState<Message[]>([]);
   const { register, formState, handleSubmit, reset } = useForm<FormData>({
     defaultValues: {
@@ -29,17 +30,23 @@ const ChatBot = () => {
 
   const onSubmit = async ({ prompt }: FormData) => {
     reset();
+    setLoading(false);
+    try {
+      setMessages((prev) => [...prev, { type: 'user', content: prompt }]);
 
-    setMessages((prev) => [...prev, { type: 'user', content: prompt }]);
-
-    const response = await axios.post<ChatResponse>('/api/chat', {
-      prompt: prompt,
-      conversationId: conversationId.current,
-    });
-    setMessages((prev) => [
-      ...prev,
-      { type: 'bot', content: response.data.message },
-    ]);
+      const response = await axios.post<ChatResponse>('/api/chat', {
+        prompt: prompt,
+        conversationId: conversationId.current,
+      });
+      setMessages((prev) => [
+        ...prev,
+        { type: 'bot', content: response.data.message },
+      ]);
+    } catch (error) {
+      console.error(error);
+    } finally {
+      setLoading(true);
+    }
   };
 
   const onKeyDown = (e: React.KeyboardEvent<HTMLFormElement>) => {
@@ -61,6 +68,13 @@ const ChatBot = () => {
           </p>
         ))}
       </div>
+      {!loading && (
+        <div className="flex gap-x-1">
+          <div className="w-2 h-2 animate-bounce  bg-black rounded-full"></div>
+          <div className="w-2 h-2 animate-bounce  bg-black rounded-full"></div>
+          <div className="w-2 h-2 animate-bounce  bg-black rounded-full"></div>
+        </div>
+      )}
       <form
         onSubmit={handleSubmit(onSubmit)}
         onKeyDown={onKeyDown}

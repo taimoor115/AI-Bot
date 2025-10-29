@@ -10,4 +10,4 @@ router.get('/', (req: Request, res: Response) => {
 
 router.post('/api/chat', ChatController.sendMessage);
 
-export default router;
+export default router;  
