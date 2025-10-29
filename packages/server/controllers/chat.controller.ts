@@ -18,7 +18,7 @@ export const ChatController = {
             const { prompt, conversationId } = req.body;
 
             const response = await chatService.sendMessage(conversationId || '', prompt);
-            res.json({ message: response?.message, id: response?.id });
+            res.json({ message: response?.message });
 
         } catch (error) {
             console.error('Error processing chat request:', error);
