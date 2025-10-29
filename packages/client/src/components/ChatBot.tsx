@@ -12,9 +12,14 @@ type FormData = {
 type ChatResponse = {
   message: string;
 };
+
+type Message = {
+  type: 'user' | 'bot';
+  content: string;
+};
 const ChatBot = () => {
   const conversationId = useRef(crypto.randomUUID());
-  const [messages, setMessages] = useState<string[]>([]);
+  const [messages, setMessages] = useState<Message[]>([]);
   const { register, formState, handleSubmit, reset } = useForm<FormData>({
     defaultValues: {
       prompt: '',
@@ -24,13 +29,16 @@ const ChatBot = () => {
   const onSubmit = async ({ prompt }: FormData) => {
     reset();
 
-    setMessages((prev) => [...prev, prompt]);
+    setMessages((prev) => [...prev, { type: 'user', content: prompt }]);
 
     const response = await axios.post<ChatResponse>('/api/chat', {
       prompt: prompt,
       conversationId: conversationId.current,
     });
-    setMessages((prev) => [...prev, response.data.message]);
+    setMessages((prev) => [
+      ...prev,
+      { type: 'bot', content: response.data.message },
+    ]);
   };
 
   const onKeyDown = (e: React.KeyboardEvent<HTMLFormElement>) => {
@@ -42,20 +50,20 @@ const ChatBot = () => {
 
   return (
     <div>
-      <div>
+      <div className="flex flex-col gap-3">
         {messages.map((msg, index) => (
           <p
             key={index}
-            className={`p-2 my-1 rounded ${index % 2 === 0 ? 'bg-blue-100 self-end' : 'bg-gray-200 self-start'}`}
+            className={`px-3 py-1 my-1 rounded-xl ${msg.type === 'user' ? 'bg-blue-100 self-end' : 'bg-gray-200 self-start'}`}
           >
-            {msg}
+            {msg.content}
           </p>
         ))}
       </div>
       <form
         onSubmit={handleSubmit(onSubmit)}
         onKeyDown={onKeyDown}
-        className="flex items-end flex-col gap-2 border-2 rounded-xl p-4 "
+        className="flex items-end my-3 flex-col gap-2 border-2 rounded-xl p-4 "
       >
         <textarea
           {...register('prompt', {
