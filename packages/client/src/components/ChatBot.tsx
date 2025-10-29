@@ -1,6 +1,7 @@
-import { set, useForm } from 'react-hook-form';
+import { useForm } from 'react-hook-form';
 import { FaArrowUp } from 'react-icons/fa';
 import { Button } from './ui/button';
+import ReactMarkdown from 'react-markdown';
 import axios from 'axios';
 import { useRef, useState } from 'react';
 
@@ -56,7 +57,7 @@ const ChatBot = () => {
             key={index}
             className={`px-3 py-1 my-1 rounded-xl ${msg.type === 'user' ? 'bg-blue-100 self-end' : 'bg-gray-200 self-start'}`}
           >
-            {msg.content}
+            <ReactMarkdown>{msg.content}</ReactMarkdown>
           </p>
         ))}
       </div>
